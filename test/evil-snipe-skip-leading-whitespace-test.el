@@ -33,3 +33,24 @@
       (should (progn (evil-snipe-f 1 [? ]) (looking-at "   return")))
       (should (progn (evil-snipe-F 1 [? ]) (looking-at "^ ")))
       (should-error  (evil-snipe-F 1 [? ])))))
+
+(ert-deftest evil-snipe-skip-leading-whitespace-exclusive-test ()
+  (with! "one two  three"
+    (let ((evil-snipe-skip-leading-whitespace t))
+      (should (progn (evil-snipe-t 1 [? ]) (looking-at-p "e two")))
+      (should (progn (evil-snipe-repeat) (looking-at-p "o  three")))
+      (should (progn (evil-snipe-repeat) (looking-at-p "  three")))
+
+      (goto-char (point-max))
+      (should (progn (evil-snipe-T 1 [? ]) (looking-at-p "three")))
+      (should (progn (evil-snipe-repeat) (looking-at-p "two")))))
+
+  (with! "one two three"
+    (let ((evil-snipe-skip-leading-whitespace t))
+      (evil-normalize-keymaps)
+      (should (from! (point-min)
+                (exec! [?d ?f ? ])
+                (looking-at-p "two three")))
+      (should (from! (point-min)
+                (exec! [?d ?t ? ])
+                (looking-at-p " three"))))))

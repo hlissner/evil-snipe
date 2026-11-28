@@ -425,16 +425,20 @@ KEYMAP is the transient map to activate afterwards."
 
 (defun evil-snipe--seek-re (data scope count)
   "Search for DATA regex within SCOPE and COUNT."
-  (let ((regex (mapconcat #'cdr data ""))
-        result)
-    (when (and evil-snipe-skip-leading-whitespace
-               (looking-at-p "[ \t]+")
-               (string-match-p "^[ \t]+" (mapconcat #'car data "")))
+  (let* ((regex (mapconcat #'cdr data ""))
+         (skip-p (and evil-snipe-skip-leading-whitespace
+                      (looking-at-p "[ \t]+")
+                      (string-match-p "^[ \t]+" (mapconcat #'car data ""))))
+         result)
+    (when skip-p
       (setq regex (concat regex "[^ \t]")))
     (when (setq result (re-search-forward regex scope t count))
       (if (or (invisible-p (match-beginning 0))
               (invisible-p (1- (match-end 0))))
           (evil-snipe--seek-re data scope count)
+        ;; Exclude the trailing non-whitespace character from the match.
+        (when skip-p
+          (set-match-data (list (match-beginning 0) (1- (match-end 0)))))
         result))))
 
 (defun evil-snipe--seek (count data &optional internal-p)
@@ -456,10 +460,6 @@ INTERNAL-P is non-nil if this is an internal call."
                      (len (length (match-string 0)))
                      (evil-op-p (evil-operator-state-p))
                      (evil-vs-p (evil-visual-state-p)))
-                 (when (and evil-snipe-skip-leading-whitespace
-                            (string-match-p "^[ \t]+" (mapconcat #'car data "")))
-                   (setq end (1- end)
-                         len (1- len)))
                  ;; Adjust cursor end position
                  (if (not forward-p)
                      (goto-char (if evil-snipe--consume-match beg end))
