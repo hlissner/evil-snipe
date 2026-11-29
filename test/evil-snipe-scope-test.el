@@ -51,5 +51,13 @@
       (should-error (evil-snipe-s 2 [?f ?o]))
       (let ((evil-snipe-spillover-scope 'buffer))
         (should (from! (point-min) (evil-snipe-s 2 [?f ?o])
-                       (looking-at-p "fox\n")))))))
+                       (looking-at-p "fox\n")))
+        ;; A failed search must not move the cursor
+        (dolist (fn '(evil-snipe-s evil-snipe-x evil-snipe-S evil-snipe-X))
+          (should-error (from! 20 (funcall fn 1 [?z ?z])))
+          (should (= (point) 20)))
+        (from! (point-min) (evil-snipe-s 4 [?f ?o]))
+        (let ((pt (point)))
+          (should-error (evil-snipe-repeat))
+          (should (= (point) pt)))))))
 

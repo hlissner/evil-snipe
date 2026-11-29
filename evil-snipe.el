@@ -494,6 +494,7 @@ INTERNAL-P is non-nil if this is an internal call."
 
               ;; Try to "spill over" into new scope on failed search
               (evil-snipe-spillover-scope
+               (goto-char orig-point)
                (let ((evil-snipe-scope evil-snipe-spillover-scope)
                      evil-snipe-spillover-scope)
                  (evil-snipe--seek count data t))
