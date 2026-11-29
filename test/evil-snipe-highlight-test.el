@@ -61,3 +61,11 @@
                 (overlays-p! -1 [?m ?o]
                              '((1 3) (7 9) (13 15))))))))
 
+(ert-deftest evil-snipe-highlight-before-whitespace-test ()
+  (let ((evil-snipe-scope 'whole-buffer)
+        (evil-snipe-skip-leading-whitespace t))
+    (with! "a f1 f  f2 f  \nb df  df"
+      (should (equal (from! (point-min) (overlays-p! 1 [?f]))
+                     '((3 4) (6 7) (9 10) (12 13) (19 20) (23 24))))
+      (should (equal (from! (point-min) (overlays-p! 1 [?d ?f]))
+                     '((18 20) (22 24)))))))

@@ -365,6 +365,7 @@ Goes backward if FORWARD-P is nil."
           (unless (or (invisible-p hl-beg)
                       (invisible-p hl-end))
             (cond ((and evil-snipe-skip-leading-whitespace
+                        (string-match-p "^[ \t]+" (mapconcat #'car data ""))
                         (looking-at-p "[ \t][ \t]+"))
                    (skip-chars-forward " \t")
                    (backward-char (- hl-end hl-beg)))
