@@ -364,7 +364,13 @@ Goes backward if FORWARD-P is nil."
               (hl-end (match-end 0)))
           (unless (or (invisible-p hl-beg)
                       (invisible-p hl-end))
-            (cond ((and evil-snipe-skip-leading-whitespace
+            (cond ((= hl-beg hl-end)
+                   ;; A zero-width match (e.g. an alias for "\\<") leaves
+                   ;; point where it was; step over it or loop forever.
+                   (if (eobp)
+                       (setq bounds (cons nil (1- (point))))
+                     (forward-char)))
+                  ((and evil-snipe-skip-leading-whitespace
                         (string-match-p "^[ \t]+" (mapconcat #'car data ""))
                         (looking-at-p "[ \t][ \t]+"))
                    (skip-chars-forward " \t")
