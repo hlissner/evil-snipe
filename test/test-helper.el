@@ -57,3 +57,5 @@
       (when (string-match-p regexp path)
         (load path nil t)))))
 (ert-run-tests-batch)
+
+;;; test-helper.el ends here
