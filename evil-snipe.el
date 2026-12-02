@@ -9,7 +9,7 @@
 ;; Version: 2.1.3
 ;; Keywords: convenience, emulations, vim, evil, sneak, seek
 ;; Homepage: https://github.com/hlissner/evil-snipe
-;; Package-Requires: ((emacs "25.1") (evil "1.2.12") (cl-lib "0.5"))
+;; Package-Requires: ((emacs "27.1") (evil "1.2.12"))
 ;;
 ;; This file is not part of GNU Emacs.
 
@@ -195,9 +195,7 @@ CURRENTLY EXPERIMENTAL.
 
 e.g. The letter \='a\=' will match all of its accented cousins, even those
 composed of multiple characters, as well as many other symbols like
-U+249C (PARENTHESIZED LATIN SMALL LETTER A).
-
-Only works in Emacs 25.1+."
+U+249C (PARENTHESIZED LATIN SMALL LETTER A)."
   :group 'evil-snipe
   :type 'boolean)
 
@@ -245,7 +243,7 @@ search.")
 (defun evil-snipe--process-key (key)
   "Process KEY to return a cons cell of keystr and its regexp."
   (let ((keystr (char-to-string key)))
-    (cons keystr (cond ((car (cdr (assoc key evil-snipe-aliases))))
+    (cons keystr (cond ((car (alist-get key evil-snipe-aliases)))
                        (evil-snipe-char-fold (char-fold-to-regexp keystr))
                        (t (regexp-quote keystr))))))
 
@@ -306,24 +304,24 @@ If FORWARD-P, expand scope from point onwards, otherwise do so backwards."
           (or (and count (> (abs count) 1) evil-snipe-spillover-scope)
               evil-snipe-scope))
          (bounds (pcase evil-snipe-scope
-                   (`line
+                   ('line
                     (if forward-p
-                        `(,point+1 . ,(line-end-position))
-                      `(,(line-beginning-position) . ,(point))))
-                   (`visible
+                        (cons point+1 (line-end-position))
+                      (cons (line-beginning-position) (point))))
+                   ('visible
                     (if forward-p
-                        `(,point+1 . ,(1- (window-end)))
-                      `(,(window-start) . ,(point))))
-                   (`buffer
+                        (cons point+1 (1- (window-end)))
+                      (cons (window-start) (point))))
+                   ('buffer
                     (if forward-p
-                        `(,point+1 . ,(point-max))
-                      `(,(point-min) . ,(point))))
-                   (`whole-line
-                    `(,(line-beginning-position) . ,(line-end-position)))
-                   (`whole-visible
-                    `(,(window-start) . ,(window-end)))
-                   (`whole-buffer
-                    `(,(point-min) . ,(point-max)))
+                        (cons point+1 (point-max))
+                      (cons (point-min) (point))))
+                   ('whole-line
+                    (cons (line-beginning-position) (line-end-position)))
+                   ('whole-visible
+                    (cons (window-start) (window-end)))
+                   ('whole-buffer
+                    (cons (point-min) (point-max)))
                    (_
                     (error "Invalid scope: %s" evil-snipe-scope))))
          (end (cdr bounds)))
@@ -351,8 +349,8 @@ Goes backward if FORWARD-P is nil."
         (bounds
          (let ((evil-snipe-scope
                 (pcase evil-snipe-scope
-                  (`whole-buffer 'whole-visible)
-                  (`buffer 'visible)
+                  ('whole-buffer 'whole-visible)
+                  ('buffer 'visible)
                   (_ evil-snipe-scope))))
            (evil-snipe--bounds forward-p)))
         overlays)
@@ -410,13 +408,13 @@ Goes backward if FORWARD-P is nil."
 KEYS is a list of characters provided by <-c> and <+c> interactive codes.
 KEYMAP is the transient map to activate afterwards."
   (pcase keys
-    (`abort (setq evil-inhibit-operator t))
+    ('abort (setq evil-inhibit-operator t))
     ;; if <enter>, repeat last search
-    (`repeat (if evil-snipe--last-direction
+    ('repeat (if evil-snipe--last-direction
                  (evil-snipe-repeat count)
                (evil-snipe-repeat-reverse count)))
     ;; If KEYS is empty
-    (`() (user-error "No keys provided!"))
+    ('nil (user-error "No keys provided!"))
     ;; Otherwise, perform the search
     (_
      (let ((data (mapcar #'evil-snipe--process-key keys)))
@@ -458,8 +456,7 @@ INTERNAL-P is non-nil if this is an internal call."
     (unless evil-snipe--consume-match
       (forward-char (if forward-p 1 -1)))
     (unwind-protect
-        (cond ((cl-destructuring-bind (beg . end)
-                   (evil-snipe--bounds forward-p count)
+        (cond ((pcase-let ((`(,beg . ,end) (evil-snipe--bounds forward-p count)))
                  (evil-snipe--seek-re data (if forward-p end beg) count))
                ;; hi |
                (let ((beg (match-beginning 0))
@@ -658,17 +655,15 @@ Including KEYS is a list of character codes.")
   "Disable `evil-snipe-override-local-mode' in the current buffer."
   (evil-snipe-override-local-mode -1))
 
-(when (fboundp 'advice-add)
-  (advice-add #'evil-force-normal-state :before #'evil-snipe--cleanup))
+(advice-add #'evil-force-normal-state :before #'evil-snipe--cleanup)
 (add-hook 'evil-insert-state-entry-hook #'evil-snipe--disable-transient-map)
 
-(defvar evil-snipe--keymaps-init nil
+(defvar-local evil-snipe--keymaps-init nil
   "Non-nil if keymaps are initialized.")
 (defun evil-snipe--normalize-keymaps ()
   "Normalize keymaps."
   (unless evil-snipe--keymaps-init
-    (set (make-local-variable 'evil-snipe--keymaps-init)
-         (and (evil-normalize-keymaps) t))))
+    (setq evil-snipe--keymaps-init (and (evil-normalize-keymaps) t))))
 
 ;;;###autoload
 (define-minor-mode evil-snipe-local-mode
