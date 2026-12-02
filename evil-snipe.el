@@ -169,7 +169,7 @@ globally. To set an alias for a specific mode use:
   "Uses only Z and z under operator state, as vim-sneak does.
 
 This frees the x binding in operator state, if user wishes to use cx for
-evil-exchange or anything else.
+`evil-exchange' or anything else.
 
 MUST BE SET BEFORE EVIL-SNIPE IS LOADED.")
 
@@ -445,7 +445,7 @@ KEYMAP is the transient map to activate afterwards."
         result))))
 
 (defun evil-snipe--seek (count data &optional keymap internal-p)
-  "Perform a snipe and adjust cursor position depending on mode.
+  "Snipe for DATA COUNT times and adjust cursor position depending on mode.
 KEYMAP is the transient map to activate afterwards."
   (let ((orig-point (point))
         (forward-p (> count 0)))
