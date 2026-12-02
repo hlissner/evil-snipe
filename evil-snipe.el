@@ -210,8 +210,6 @@ Can be let-bound to create motions that search for N characters. Do not set
 directly, unless you want to change the default number of characters to
 search.")
 (defvar evil-snipe--transient-map-func nil)
-(defvar evil-snipe-keymap nil
-  "Keymap for transient state.")
 
 (defvar evil-snipe-parent-transient-map
   (let ((map (make-sparse-keymap)))
@@ -420,12 +418,12 @@ KEYMAP is the transient map to activate afterwards."
      (let ((data (mapcar #'evil-snipe--process-key keys)))
        (let ((case-fold-search (evil-snipe--case-p data))
              (count (or count (if evil-snipe--last-direction 1 -1)))
-             (evil-snipe-keymap (if (keymapp keymap) keymap)))
+             (keymap (if (keymapp keymap) keymap)))
          (unless evil-snipe--last-repeat
-           (setq evil-snipe--last (list count keys evil-snipe-keymap
+           (setq evil-snipe--last (list count keys keymap
                                         evil-snipe--consume-match
                                         evil-snipe--match-count)))
-         (evil-snipe--seek count data)
+         (evil-snipe--seek count data keymap)
          (point))))))
 
 (defun evil-snipe--seek-re (data scope count)
@@ -446,9 +444,9 @@ KEYMAP is the transient map to activate afterwards."
           (set-match-data (list (match-beginning 0) (1- (match-end 0)))))
         result))))
 
-(defun evil-snipe--seek (count data &optional internal-p)
-  "Perform a snipe using COUNT and DATA, adjusting cursor position.
-INTERNAL-P is non-nil if this is an internal call."
+(defun evil-snipe--seek (count data &optional keymap internal-p)
+  "Perform a snipe and adjust cursor position depending on mode.
+KEYMAP is the transient map to activate afterwards."
   (let ((orig-point (point))
         (forward-p (> count 0)))
     ;; Adjust search starting point
@@ -490,26 +488,26 @@ INTERNAL-P is non-nil if this is an internal call."
                      (when evil-snipe-enable-highlight
                        (evil-snipe--highlight beg end t)))
                    ;; Activate the repeat keymap
-                   (when (and (boundp 'evil-snipe-keymap) evil-snipe-keymap)
+                   (when keymap
                      (evil-snipe--disable-transient-map)
                      (setq evil-snipe--transient-map-func
-                           (set-transient-map evil-snipe-keymap))))))
+                           (set-transient-map keymap))))))
 
               ;; Try to "spill over" into new scope on failed search
               (evil-snipe-spillover-scope
                (goto-char orig-point)
                (let ((evil-snipe-scope evil-snipe-spillover-scope)
                      evil-snipe-spillover-scope)
-                 (evil-snipe--seek count data t))
+                 (evil-snipe--seek count data keymap t))
                (setq internal-p t))
 
               ;; If, at last, it fails...
               (t
                (goto-char orig-point)
-               (when (and evil-snipe--last-repeat (boundp 'evil-snipe-keymap) evil-snipe-keymap)
+               (when (and evil-snipe--last-repeat keymap)
                  (evil-snipe--disable-transient-map)
                  (setq evil-snipe--transient-map-func
-                       (set-transient-map evil-snipe-keymap)))
+                       (set-transient-map keymap)))
                (user-error "Can't find %s" ; show invisible keys
                            (replace-regexp-in-string
                             "\t" "<TAB>"
