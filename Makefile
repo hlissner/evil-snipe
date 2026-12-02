@@ -1,9 +1,7 @@
 all: autoloads compile test
 
 autoloads:
-	@emacs -batch \
-        --eval '(setq generated-autoload-file (expand-file-name "evil-snipe-autoloads.el"))' \
-		-f batch-update-autoloads .
+	@emacs -batch --eval '(progn (require (quote package)) (package-generate-autoloads "evil-snipe" default-directory))'
 
 compile:
 	@emacs -batch -L . -l test/setup.el -f batch-byte-compile *.el
