@@ -598,8 +598,6 @@ Including KEYS is a list of character codes.")
 ;;;###autoload (autoload 'evil-snipe-T "evil-snipe" nil t)
 (evil-snipe-def 1 'exclusive "t" "T")
 
-(define-obsolete-variable-alias 'evil-snipe-mode-map 'evil-snipe-local-mode-map "2.0.8")
-
 (defvar evil-snipe-local-mode-map
   (let ((map (make-sparse-keymap)))
     (evil-define-key* '(normal motion) map
@@ -615,8 +613,6 @@ Including KEYS is a list of character codes.")
         "x" #'evil-snipe-x
         "X" #'evil-snipe-X))
     map))
-
-(define-obsolete-variable-alias 'evil-snipe-override-mode-map 'evil-snipe-override-local-mode-map "2.0.8")
 
 (defvar evil-snipe-override-local-mode-map
   (let ((map (make-sparse-keymap)))
@@ -683,6 +679,11 @@ Including KEYS is a list of character codes.")
 ;;;###autoload
 (define-globalized-minor-mode evil-snipe-override-mode
   evil-snipe-override-local-mode evil-snipe-turn-on-override-mode)
+
+;; See #103
+(with-no-warnings  ; "Alias for X should be declared before its referent"
+  (define-obsolete-variable-alias 'evil-snipe-mode-map 'evil-snipe-local-mode-map "2.0.8")
+  (define-obsolete-variable-alias 'evil-snipe-override-mode-map 'evil-snipe-override-local-mode-map "2.0.8"))
 
 (provide 'evil-snipe)
 ;;; evil-snipe.el ends here
