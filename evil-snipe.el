@@ -628,24 +628,24 @@ Including KEYS is a list of character codes.")
     map))
 
 ;;;###autoload
-(defun evil-snipe-turn-on-mode ()
+(defun turn-on-evil-snipe-mode ()
   "Enable `evil-snipe-mode' in the current buffer."
   (unless (apply #'derived-mode-p evil-snipe-disabled-modes)
     (evil-snipe-local-mode +1)))
 
 ;;;###autoload
-(defun evil-snipe-turn-on-override-mode ()
+(defun turn-on-evil-snipe-override-mode ()
   "Enable `evil-snipe-override-mode' in the current buffer."
   (unless (apply #'derived-mode-p evil-snipe-disabled-modes)
     (evil-snipe-override-local-mode +1)))
 
 ;;;###autoload
-(defun evil-snipe-turn-off-mode ()
+(defun turn-off-evil-snipe-mode ()
   "Disable `evil-snipe-local-mode' in the current buffer."
   (evil-snipe-local-mode -1))
 
 ;;;###autoload
-(defun evil-snipe-turn-off-override-mode ()
+(defun turn-off-evil-snipe-override-mode ()
   "Disable `evil-snipe-override-local-mode' in the current buffer."
   (evil-snipe-override-local-mode -1))
 
@@ -674,11 +674,11 @@ Including KEYS is a list of character codes.")
 
 ;;;###autoload
 (define-globalized-minor-mode evil-snipe-mode
-  evil-snipe-local-mode evil-snipe-turn-on-mode)
+  evil-snipe-local-mode turn-on-evil-snipe-mode)
 
 ;;;###autoload
 (define-globalized-minor-mode evil-snipe-override-mode
-  evil-snipe-override-local-mode evil-snipe-turn-on-override-mode)
+  evil-snipe-override-local-mode turn-on-evil-snipe-override-mode)
 
 ;; See #103
 (with-no-warnings  ; "Alias for X should be declared before its referent"
