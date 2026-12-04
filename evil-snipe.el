@@ -5,8 +5,8 @@
 ;; Author: Henrik Lissner <http://github/hlissner>
 ;; Maintainer: Henrik Lissner <contact@henrik.io>
 ;; Created: December 5, 2014
-;; Modified: August 21, 2023
-;; Version: 2.1.3
+;; Modified: December 4, 2026
+;; Version: 2.2.0
 ;; Keywords: convenience, emulations, vim, evil, sneak, seek
 ;; Homepage: https://github.com/hlissner/evil-snipe
 ;; Package-Requires: ((emacs "27.1") (evil "1.2.12"))
